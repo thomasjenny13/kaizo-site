@@ -616,3 +616,45 @@ body {
         padding: 0.5rem;
     }
 }
+
+/* Portfolio: short text before each project, so the page reads (and is
+   indexed) as text, not only as images of the PDF spreads. */
+.folio-text {
+    max-width: 40rem;
+    margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.folio-intro {
+    margin-bottom: clamp(3rem, 8vh, 5rem);
+}
+
+.folio-text-title {
+    margin: 0 0 0.6rem;
+    font-family: "Space Grotesk", "Helvetica Neue", sans-serif;
+    font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+}
+
+.folio-text .project-meta-line {
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+.folio-text + .folio {
+    margin-top: 0;
+}
+
+.folio-link {
+    color: var(--black);
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-underline-offset: 0.2em;
+}
+
+@media (max-width: 640px) {
+    .folio-text {
+        padding: 0 0.45rem;
+    }
+}
