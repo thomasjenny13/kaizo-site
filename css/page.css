@@ -166,14 +166,19 @@ body {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: var(--tile-size);
-    height: var(--tile-size);
-    margin: calc(var(--tile-size) / -2) 0 0 calc(var(--tile-size) / -2);
+    /* Laid out at --tile-hires times its displayed size, then scaled back
+       down in the transform: browsers rasterise 3D-transformed tiles at
+       their layout size, so without this the front tiles (enlarged by the
+       perspective and the hover magnet) are upscaled bitmaps and look soft. */
+    --tile-hires: 2;
+    width: calc(var(--tile-size) * var(--tile-hires));
+    height: calc(var(--tile-size) * var(--tile-hires));
+    margin: calc(var(--tile-size) * var(--tile-hires) / -2) 0 0 calc(var(--tile-size) * var(--tile-hires) / -2);
     display: block;
     text-decoration: none;
     /* wide radius relative to tile size keeps the fan's rungs from
        overlapping — see the trig note above each column in the HTML */
-    transform: rotateX(calc(var(--a) + var(--wheel-offset, 0deg))) translateZ(var(--tile-radius)) scale(var(--tile-scale, 1));
+    transform: rotateX(calc(var(--a) + var(--wheel-offset, 0deg))) translateZ(var(--tile-radius)) scale(calc(var(--tile-scale, 1) / var(--tile-hires)));
 }
 
 .wheel-tile img {
@@ -188,7 +193,7 @@ body {
 }
 
 .wheel-tile--empty {
-    border: 1px dashed #ddd;
+    border: calc(1px * var(--tile-hires)) dashed #ddd;
 }
 
 .wheel-title-mobile {
