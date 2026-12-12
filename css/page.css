@@ -688,244 +688,54 @@ body {
     margin-top: 0.2rem;
 }
 
-/* Portfolio book: one spread at a time, turned left to right (swipe,
-   trackpad, arrows, keys, or a click on either half). Sized so a whole
-   spread fits the screen height. Cover sits on the right half, back on
-   the left, as in a closed book. */
-.book {
-    max-width: min(100%, calc((100svh - 6rem) * 2400 / 1695));
-    margin: 0 auto clamp(2rem, 5vh, 3rem);
+/* Portfolio spreads shown as a printed book, open on a light grey table,
+   one below the other (cover and back closed, centred). */
+.mock {
+    margin: 0 calc(50% - 50vw) clamp(2rem, 5vh, 3rem);
+    padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 4vw, 3rem);
+    background: #eae9e6;
 }
 
-.book-track {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    cursor: pointer;
-    outline: none;
+.mock-spread {
+    /* the whole spread fits the screen, with grey table around it */
+    --spread-w: min(100%, 72rem, calc((100svh - 8rem) * 2400 / 1695));
+    position: relative;
+    width: var(--spread-w);
+    margin: 0 auto clamp(2.5rem, 7vw, 6rem);
 }
 
-.book-track::-webkit-scrollbar {
-    display: none;
+.mock-spread:last-child {
+    margin-bottom: 0;
 }
 
-.book-spread {
-    flex: 0 0 100%;
-    margin: 0;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
+.mock-spread--single {
+    width: calc(var(--spread-w) / 2);
 }
 
-.book-img {
+.mock-img {
     display: block;
     width: 100%;
     height: auto;
-    outline: 1px solid #d9d3c7;
-    outline-offset: -1px;
-}
-
-.book-spread--cover .book-img {
-    width: 50%;
-    margin-left: 50%;
-}
-
-.book-spread--back .book-img {
-    width: 50%;
-}
-
-.book-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 1rem;
-}
-
-.book-caption {
-    margin: 0;
-    font-family: "Space Mono", monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--red);
-    text-align: center;
-}
-
-.book-count {
-    color: #999;
-    margin-left: 0.6em;
-}
-
-.book-nav {
-    padding: 0.3rem 0.6rem;
-    border: 0;
-    background: none;
-    font: inherit;
-    font-size: 1.2rem;
-    color: var(--black);
-    cursor: pointer;
-}
-
-.book-nav:hover {
-    color: var(--red);
-}
-
-/* 3D book (built by the script on portfolio/index.html): a printed book
-   on a light grey table, pages turned one leaf at a time. */
-.book.is-3d {
-    max-width: none;
-}
-
-.book.is-3d .book-track {
-    display: none;
-}
-
-.b3 {
-    margin: 0 calc(50% - 50vw);
-    padding: clamp(2rem, 6vh, 4rem) clamp(1rem, 4vw, 3rem);
-    background: #eae9e6;
-    overflow: hidden;
-}
-
-.b3-book {
-    position: relative;
-    width: min(100%, calc((100svh - 12rem) * 2400 / 1695));
-    aspect-ratio: 2400 / 1695;
-    margin: 0 auto;
-    perspective: 3200px;
-    cursor: pointer;
-    touch-action: pan-y;
-    user-select: none;
-    transition: transform 0.9s cubic-bezier(0.645, 0.045, 0.355, 1);
-}
-
-/* Closed: centre the cover; finished: centre the back */
-.b3[data-state="closed"] .b3-book {
-    transform: translateX(-25%);
-}
-
-.b3[data-state="end"] .b3-book {
-    transform: translateX(25%);
-}
-
-/* Page block under each side, with a few page edges and a soft shadow */
-.b3-base {
-    position: absolute;
-    top: 0;
-    width: 50%;
-    height: 100%;
     background: #fdfbf7;
-    transition: opacity 0.3s 0.45s;
-}
-
-.b3-base--left {
-    left: 0;
-    box-shadow: -1px 1px 0 #e3dfd7, -2px 2px 0 #fdfbf7, -3px 3px 0 #e3dfd7, -4px 4px 0 #fdfbf7, -5px 5px 0 #ddd8ce, -12px 24px 40px rgba(0, 0, 0, 0.16);
-}
-
-.b3-base--right {
-    right: 0;
-    box-shadow: 1px 1px 0 #e3dfd7, 2px 2px 0 #fdfbf7, 3px 3px 0 #e3dfd7, 4px 4px 0 #fdfbf7, 5px 5px 0 #ddd8ce, 12px 24px 40px rgba(0, 0, 0, 0.16);
-}
-
-.b3[data-state="closed"] .b3-base--left,
-.b3[data-state="end"] .b3-base--right {
-    opacity: 0;
-    transition-delay: 0s;
-}
-
-.b3-leaf {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: 50%;
-    height: 100%;
-    transform-origin: left center;
-    transform-style: preserve-3d;
-    transition: transform 0.9s cubic-bezier(0.645, 0.045, 0.355, 1);
-}
-
-.b3-leaf.is-turned {
-    transform: rotateY(-180deg);
-}
-
-.b3-face {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    background: #fdfbf7;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-}
-
-.b3-back {
-    transform: rotateY(180deg);
-}
-
-.b3-face img {
-    position: absolute;
-    top: 0;
-    height: 100%;
-    max-width: none;
-    pointer-events: none;
-}
-
-.b3-full {
-    left: 0;
-    width: 100%;
-}
-
-.b3-half {
-    width: 200%;
-}
-
-.b3-half--left {
-    left: 0;
-}
-
-.b3-half--right {
-    left: -100%;
+    /* a few page edges and a soft shadow on the table */
+    box-shadow: 0 1px 0 #e3dfd7, 0 2px 0 #fdfbf7, 0 3px 0 #ddd8ce, 0 4px 0 #fdfbf7, 0 5px 0 #d8d3c9, 0 22px 40px -8px rgba(0, 0, 0, 0.2);
 }
 
 /* Paper curving into the spine */
-.b3-face::after {
+.mock-spread::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0) 44%, rgba(0, 0, 0, 0.05) 48.5%, rgba(0, 0, 0, 0.16) 50%, rgba(0, 0, 0, 0.05) 51.5%, rgba(0, 0, 0, 0) 56%);
 }
 
-.b3-front::after {
-    background: linear-gradient(to right, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.04) 3%, rgba(0, 0, 0, 0) 9%);
+/* Closed book: only a faint binding edge on the left */
+.mock-spread--single::after {
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0) 3%);
 }
 
-.b3-back::after {
-    background: linear-gradient(to left, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.04) 3%, rgba(0, 0, 0, 0) 9%);
-}
-
-.b3-cover::after {
-    background: linear-gradient(to right, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0) 2%);
-}
-
-.b3-back.b3-cover::after {
-    background: linear-gradient(to left, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0) 2%);
-}
-
-.book.is-3d .book-bar {
-    max-width: min(100%, calc((100svh - 12rem) * 2400 / 1695));
-    margin: 1rem auto 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .b3-book,
-    .b3-leaf {
-        transition: none;
-    }
-}
-
-/* Project texts: kept on the page (and indexed), folded away below the book */
+/* Project texts: kept on the page (and indexed), folded away below the spreads */
 .folio-notes {
     margin: 0 0 clamp(3rem, 8vh, 5rem);
 }
