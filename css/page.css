@@ -633,6 +633,15 @@ body {
     margin-bottom: clamp(3rem, 8vh, 5rem);
 }
 
+/* Name, "architecte HES" and "liens" read as one block */
+.portfolio-header:has(+ .folio-intro) {
+    margin-bottom: 0.5rem;
+}
+
+.folio-intro .folio-text-title {
+    margin-bottom: 0.2rem;
+}
+
 .folio-text-title {
     margin: 0 0 0.6rem;
     font-family: "Space Grotesk", "Helvetica Neue", sans-serif;
