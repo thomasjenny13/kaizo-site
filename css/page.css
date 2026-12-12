@@ -688,8 +688,123 @@ body {
     margin-top: 0.2rem;
 }
 
+/* Portfolio book: one spread at a time, turned left to right (swipe,
+   trackpad, arrows, keys, or a click on either half). Sized so a whole
+   spread fits the screen height. Cover sits on the right half, back on
+   the left, as in a closed book. */
+.book {
+    max-width: min(100%, calc((100svh - 6rem) * 2400 / 1695));
+    margin: 0 auto clamp(2rem, 5vh, 3rem);
+}
+
+.book-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    cursor: pointer;
+    outline: none;
+}
+
+.book-track::-webkit-scrollbar {
+    display: none;
+}
+
+.book-spread {
+    flex: 0 0 100%;
+    margin: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+.book-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    outline: 1px solid #d9d3c7;
+    outline-offset: -1px;
+}
+
+.book-spread--cover .book-img {
+    width: 50%;
+    margin-left: 50%;
+}
+
+.book-spread--back .book-img {
+    width: 50%;
+}
+
+.book-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.book-caption {
+    margin: 0;
+    font-family: "Space Mono", monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+    text-align: center;
+}
+
+.book-count {
+    color: #999;
+    margin-left: 0.6em;
+}
+
+.book-nav {
+    padding: 0.3rem 0.6rem;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 1.2rem;
+    color: var(--black);
+    cursor: pointer;
+}
+
+.book-nav:hover {
+    color: var(--red);
+}
+
+/* Project texts: kept on the page (and indexed), folded away below the book */
+.folio-notes {
+    margin: 0 0 clamp(3rem, 8vh, 5rem);
+}
+
+.folio-notes > summary {
+    display: inline-block;
+    margin-bottom: 2rem;
+    cursor: pointer;
+    list-style: none;
+    font-family: "Space Grotesk", "Helvetica Neue", sans-serif;
+}
+
+.folio-notes > summary::-webkit-details-marker {
+    display: none;
+}
+
+.folio-notes > summary::after {
+    content: " +";
+    color: var(--red);
+}
+
+.folio-notes[open] > summary::after {
+    content: " –";
+}
+
+.folio-notes .folio-text {
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
 @media (max-width: 640px) {
-    .folio-text {
+    .folio-text,
+    .folio-notes > summary {
         padding: 0 0.45rem;
     }
 }
