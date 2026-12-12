@@ -24,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&family=Space+Mono:wght@400;700&family=Unbounded:wght@800&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/page.css?v=17">
+    <link rel="stylesheet" href="../css/page.css?v=18">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -167,60 +167,104 @@
     </main>
 
     <script>
+        // Book: builds a 3D book from the spreads listed in .book-track (which
+        // stays as the no-script fallback). Leaf i carries the right page of
+        // spread i on its front and the left page of spread i+1 on its back;
+        // n leaves turned = spread n open.
         (function () {
-            var track = document.querySelector(".book-track");
-            var spreads = track.querySelectorAll(".book-spread");
-            var title = document.querySelector(".book-caption-title");
-            var count = document.querySelector(".book-count");
-            var current = -1;
-            var target = 0;
+            var book = document.getElementById("book");
+            var figs = Array.prototype.slice.call(book.querySelectorAll(".book-spread"));
+            var title = book.querySelector(".book-caption-title");
+            var count = book.querySelector(".book-count");
+            var L = figs.length - 1;
+            var n = 0;
 
-            function index() {
-                return Math.round(track.scrollLeft / track.clientWidth);
+            var stage = document.createElement("div");
+            stage.className = "b3";
+            var body = document.createElement("div");
+            body.className = "b3-book";
+            body.innerHTML = '<div class="b3-base b3-base--left"></div><div class="b3-base b3-base--right"></div>';
+            stage.appendChild(body);
+
+            function face(fig, side, cls) {
+                var img = fig.querySelector("img");
+                var f = document.createElement("div");
+                f.className = "b3-face " + cls;
+                var single = fig.classList.contains("book-spread--cover") || fig.classList.contains("book-spread--back");
+                var i = document.createElement("img");
+                i.alt = "";
+                i.dataset.src = img.getAttribute("src");
+                i.className = single ? "b3-full" : "b3-half b3-half--" + side;
+                f.appendChild(i);
+                return f;
             }
 
-            function go(i) {
-                i = Math.max(0, Math.min(spreads.length - 1, i));
-                target = i;
-                track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
+            var leaves = [];
+            for (var i = 0; i < L; i++) {
+                var leaf = document.createElement("div");
+                leaf.className = "b3-leaf";
+                leaf.appendChild(face(figs[i], "right", "b3-front" + (i === 0 ? " b3-cover" : "")));
+                leaf.appendChild(face(figs[i + 1], "left", "b3-back" + (i === L - 1 ? " b3-cover" : "")));
+                body.appendChild(leaf);
+                leaves.push(leaf);
             }
 
-            function update() {
-                var i = index();
-                if (i === current) return;
-                current = i;
-                title.textContent = spreads[i].dataset.caption;
-                count.textContent = (i + 1) + " / " + spreads.length;
+            book.insertBefore(stage, book.firstChild);
+            book.classList.add("is-3d");
+
+            function load() {
+                leaves.forEach(function (leaf, i) {
+                    if (Math.abs(i - n) > 2) return;
+                    leaf.querySelectorAll("img[data-src]").forEach(function (im) {
+                        im.src = im.dataset.src;
+                        im.removeAttribute("data-src");
+                    });
+                });
             }
 
-            // Once a scroll settles (swipe, trackpad or arrows), the spread in view becomes the target
-            var settle;
-            track.addEventListener("scroll", function () {
-                update();
-                clearTimeout(settle);
-                settle = setTimeout(function () { target = index(); }, 150);
-            }, { passive: true });
-            window.addEventListener("resize", function () {
-                track.scrollLeft = target * track.clientWidth;
+            function render(moving) {
+                leaves.forEach(function (leaf, i) {
+                    var turned = i < n;
+                    leaf.classList.toggle("is-turned", turned);
+                    leaf.style.zIndex = i === moving ? L + 1 : (turned ? i + 1 : L - i);
+                });
+                stage.dataset.state = n === 0 ? "closed" : n === L ? "end" : "open";
+                title.textContent = figs[n].dataset.caption;
+                count.textContent = (n + 1) + " / " + figs.length;
+                load();
+            }
+
+            function go(d) {
+                var next = Math.max(0, Math.min(L, n + d));
+                if (next === n) return;
+                var moving = d > 0 ? n : n - 1;
+                n = next;
+                render(moving);
+            }
+
+            book.querySelectorAll(".book-nav").forEach(function (b) {
+                b.addEventListener("click", function () { go(Number(b.dataset.dir)); });
             });
 
-            document.querySelectorAll(".book-nav").forEach(function (b) {
-                b.addEventListener("click", function () { go(target + Number(b.dataset.dir)); });
-            });
-
-            // Click the left half of the book to turn back, the right half to turn forward
-            track.addEventListener("click", function (e) {
-                var r = track.getBoundingClientRect();
-                go(target + (e.clientX < r.left + r.width / 2 ? -1 : 1));
+            // Click the left half to turn back, the right half to turn forward; swipe too
+            var x0 = null;
+            body.addEventListener("pointerdown", function (e) { x0 = e.clientX; });
+            body.addEventListener("pointerup", function (e) {
+                if (x0 === null) return;
+                var dx = e.clientX - x0;
+                x0 = null;
+                if (Math.abs(dx) > 40) { go(dx < 0 ? 1 : -1); return; }
+                var r = body.getBoundingClientRect();
+                go(e.clientX < r.left + r.width / 2 ? -1 : 1);
             });
 
             document.addEventListener("keydown", function (e) {
-                if (e.target.closest("input, textarea, summary")) return;
-                if (e.key === "ArrowRight") { e.preventDefault(); go(target + 1); }
-                if (e.key === "ArrowLeft") { e.preventDefault(); go(target - 1); }
+                if (e.target.closest("input, textarea")) return;
+                if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+                if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
             });
 
-            update();
+            render(-1);
         })();
     </script>
 </body>
