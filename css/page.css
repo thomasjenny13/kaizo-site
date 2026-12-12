@@ -688,20 +688,24 @@ body {
     margin-top: 0.2rem;
 }
 
-/* Portfolio spreads shown as a printed book, open on a light grey table,
-   one below the other (cover and back closed, centred). */
+/* Portfolio spreads shown as a printed book lying on a grey table, seen
+   from above, one below the other (cover and back closed, centred). Look
+   taken from the "Minimal Square Book" mockup (mockups-design.com): flat
+   neutral grey, light from the top left, so a short dark contact shadow
+   falls right and below; the left page darkens into the spine, the right
+   page starts bright; a closed book shows its softcover hinge. */
 .mock {
     margin: 0 calc(50% - 50vw) clamp(2rem, 5vh, 3rem);
-    padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 4vw, 3rem);
-    background: #eae9e6;
+    padding: clamp(3rem, 9vw, 8rem) clamp(1rem, 4vw, 3rem);
+    background: #dadada;
 }
 
 .mock-spread {
-    /* the whole spread fits the screen, with grey table around it */
-    --spread-w: min(100%, 72rem, calc((100svh - 8rem) * 2400 / 1695));
+    /* the whole spread fits the screen, with plenty of table around it */
+    --spread-w: min(100%, 64rem, calc((100svh - 12rem) * 2400 / 1695));
     position: relative;
     width: var(--spread-w);
-    margin: 0 auto clamp(2.5rem, 7vw, 6rem);
+    margin: 0 auto clamp(4rem, 10vw, 9rem);
 }
 
 .mock-spread:last-child {
@@ -717,22 +721,41 @@ body {
     width: 100%;
     height: auto;
     background: #fdfbf7;
-    /* a few page edges and a soft shadow on the table */
-    box-shadow: 0 1px 0 #e3dfd7, 0 2px 0 #fdfbf7, 0 3px 0 #ddd8ce, 0 4px 0 #fdfbf7, 0 5px 0 #d8d3c9, 0 22px 40px -8px rgba(0, 0, 0, 0.2);
+    box-shadow:
+        1px 1px 0 #ededeb,
+        2px 2px 0 #c9c9c7,
+        3px 4px 3px rgba(0, 0, 0, 0.34),
+        8px 12px 22px rgba(0, 0, 0, 0.16);
 }
 
-/* Paper curving into the spine */
+/* Left page shading into the spine, a dark fold, right page bright */
 .mock-spread::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(to right, rgba(0, 0, 0, 0) 44%, rgba(0, 0, 0, 0.05) 48.5%, rgba(0, 0, 0, 0.16) 50%, rgba(0, 0, 0, 0.05) 51.5%, rgba(0, 0, 0, 0) 56%);
+    background: linear-gradient(to right,
+        rgba(0, 0, 0, 0) 36%,
+        rgba(0, 0, 0, 0.03) 44%,
+        rgba(0, 0, 0, 0.09) 49.4%,
+        rgba(0, 0, 0, 0.32) 49.9%,
+        rgba(0, 0, 0, 0.1) 50.1%,
+        rgba(0, 0, 0, 0) 50.4%);
 }
 
-/* Closed book: only a faint binding edge on the left */
+/* Closed softcover: hinge crease near the spine edge */
 .mock-spread--single::after {
-    background: linear-gradient(to right, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0) 3%);
+    background: linear-gradient(to right,
+        rgba(0, 0, 0, 0.05) 0,
+        rgba(0, 0, 0, 0) 1.2%,
+        rgba(0, 0, 0, 0.1) 2.6%,
+        rgba(255, 255, 255, 0.35) 3.1%,
+        rgba(0, 0, 0, 0) 3.6%);
+}
+
+/* Back cover: the spine is on its right */
+.mock-spread--single:last-child::after {
+    transform: scaleX(-1);
 }
 
 /* Project texts: kept on the page (and indexed), folded away below the spreads */
