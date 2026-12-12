@@ -658,6 +658,36 @@ body {
     text-underline-offset: 0.2em;
 }
 
+/* "liens" toggle under the portfolio heading: native <details>, no marker */
+.folio-links summary {
+    display: inline-block;
+    cursor: pointer;
+    list-style: none;
+}
+
+.folio-links summary::-webkit-details-marker {
+    display: none;
+}
+
+.folio-links summary::after {
+    content: " +";
+    color: var(--red);
+}
+
+.folio-links[open] summary::after {
+    content: " –";
+}
+
+.folio-links ul {
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.folio-links li + li {
+    margin-top: 0.2rem;
+}
+
 @media (max-width: 640px) {
     .folio-text {
         padding: 0 0.45rem;
